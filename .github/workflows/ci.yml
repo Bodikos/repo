@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v4
+
+    - name: CI setup message
+      run: echo "CI is configured for this repository"
+
+    - name: Run basic checks
+      run: |
+        if [ -f package.json ]; then
+          echo "Detected package.json — running npm install and tests if present"
+          npm ci || true
+          if jq -e '.scripts.test' package.json >/dev/null 2>&1; then
+            npm test
+          else
+            echo "No test script configured"
+          fi
+        else
+          echo "No package.json found — skipping npm steps"
+        fi
